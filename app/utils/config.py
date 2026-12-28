@@ -1,0 +1,24 @@
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from pathlib import Path
+from functools import lru_cache
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+
+class Settings(BaseSettings):
+    app_name: str = "ResearchOne"
+    app_version: str = "0.1.0"
+    gemini_model: str = "gemini-helium"
+    gemini_api_key: str = ""
+    tavily_api_key: str = ""
+    temperature: float = 0
+
+    model_config = SettingsConfigDict(
+        env_file=BASE_DIR / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore"
+    )
+
+
+@lru_cache()
+def get_settings() -> Settings:
+    return Settings()
