@@ -3,6 +3,7 @@ from .objects import Analytics , View
 from .model import llm
 from .prompts import analysts_instruction
 from langchain.messages import SystemMessage , HumanMessage
+from langgraph.types import interrupt
 
 def create_analysts(state: GenerateAnalyticsState):
     """"Creates a list of Analytics objects based on the provided state."""
@@ -21,3 +22,22 @@ def create_analysts(state: GenerateAnalyticsState):
         SystemMessage(content=system_message)]+[HumanMessage(content="Please generate the analytics based on the above instructions.")])
     
     return {'analysts': analysts.analysts}
+
+def human_feedback(state: GenerateAnalyticsState):
+    feedback = interrupt({
+        "question": "Are these analysts okay?",
+        "analysts": [
+            a.model_dump() if hasattr(a, "model_dump") else a
+            for a in state.get("analysts", [])
+        ]
+    })
+
+    if not isinstance(feedback, str):
+        return {"human_analyst_feedback": None}
+
+    feedback = feedback.strip()
+
+    if feedback.lower() in {"", "yes", "perfect", "continue", "approved"}:
+        return {"human_analyst_feedback": None}
+
+    return {"human_analyst_feedback": feedback}
