@@ -1,6 +1,8 @@
-from typing_extensions import TypedDict , NotRequired
+from typing_extensions import TypedDict , NotRequired , Annotated
 from typing import List, Optional
 from .objects import Analytics
+from langgraph.graph import MessagesState
+import operator
 
 # State representation for generating analytics
 class GenerateAnalyticsState(TypedDict):
@@ -8,3 +10,11 @@ class GenerateAnalyticsState(TypedDict):
     max_analytics: int # Maximum number of analytics to generate
     human_feedback: NotRequired[Optional[str]] # Feedback from the human user
     analysts: Optional[List[Analytics]] # List of analytics generated for the given topic
+
+# State representation for conducting interviews
+class InterviewState(MessagesState):
+    max_interviews: int # Maximum number of interviews to conduct
+    context: Annotated[list , operator.add] # Contextual information or previous messages appended to the current state
+    analysts: Analytics # The analytics object containing the generated analytics
+    interview: str # The interview question generated based on the analytics
+    section: list # List of sections for the interview
