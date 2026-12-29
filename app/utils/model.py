@@ -1,6 +1,7 @@
 from .config import get_settings
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_mistralai import ChatMistralAI
+from langchain_groq import ChatGroq
 
 settings = get_settings()
 
@@ -11,8 +12,14 @@ llm1 = ChatGoogleGenerativeAI(
     temperature=settings.temperature
 )
 
-llm = ChatMistralAI(
+llm2 = ChatMistralAI(
     model=settings.mistral_model,
     mistral_api_key=settings.mistral_api_key,
+    temperature=settings.temperature
+)
+
+llm = ChatGroq(
+    model=settings.groq_model,
+    groq_api_key=settings.groq_api_key,
     temperature=settings.temperature
 )

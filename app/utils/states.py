@@ -9,6 +9,7 @@ class GenerateAnalyticsState(TypedDict):
     topic: str # Research topic for which analytics are being generated
     max_analytics: int # Maximum number of analytics to generate
     human_feedback: NotRequired[Optional[str]] # Feedback from the human user
+    human_analyst_feedback: NotRequired[Optional[str]] # Normalized feedback used by graph routing
     analysts: Optional[List[Analytics]] # List of analytics generated for the given topic
 
 # State representation for conducting interviews
@@ -23,6 +24,7 @@ class ResearchState(TypedDict):
     topic: str # Research topic for which analytics are being generated
     max_analytics: int # Maximum number of analytics to generate
     human_feedback: NotRequired[Optional[str]] # Feedback from the human user
+    human_analyst_feedback: NotRequired[Optional[str]] # Normalized feedback used by graph routing
     analysts: Optional[List[Analytics]] # List of analytics generated for the given topic
     section: Annotated[list , operator.add] # List of sections for the interview
     introduction : str # Introduction section for the research

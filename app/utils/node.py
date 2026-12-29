@@ -40,15 +40,33 @@ def human_feedback(state: GenerateAnalyticsState):
         ]
     })
 
+    if isinstance(feedback, dict):
+        if "approved" in feedback:
+            feedback = "approved" if feedback["approved"] else feedback.get("feedback", "")
+        else:
+            feedback = feedback.get("feedback", feedback.get("response", ""))
+
+    if feedback is True:
+        feedback = "approved"
+
     if not isinstance(feedback, str):
-        return {"human_analyst_feedback": None}
+        return {
+            "human_feedback": None,
+            "human_analyst_feedback": None,
+        }
 
     feedback = feedback.strip()
 
     if feedback.lower() in {"", "yes", "perfect", "continue", "approved"}:
-        return {"human_analyst_feedback": None}
+        return {
+            "human_feedback": None,
+            "human_analyst_feedback": None,
+        }
 
-    return {"human_analyst_feedback": feedback}
+    return {
+        "human_feedback": feedback,
+        "human_analyst_feedback": feedback,
+    }
 
 def generate_question(state: InterviewState):
     """Generates an interview question based on the provided state."""

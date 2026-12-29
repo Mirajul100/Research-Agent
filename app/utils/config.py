@@ -9,8 +9,10 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     gemini_model: str = "gemini-helium"
     mistral_model: str = "mistral-small-latest"
+    groq_model: str = "openai/gpt-oss-120b"
     gemini_api_key: str = ""
     mistral_api_key: str = ""
+    groq_api_key: str = ""
     tavily_api_key: str = ""
     temperature: float = 0
 
