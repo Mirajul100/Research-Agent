@@ -13,7 +13,7 @@ class GenerateAnalyticsState(TypedDict):
 
 # State representation for conducting interviews
 class InterviewState(MessagesState):
-    max_interviews: int # Maximum number of interviews to conduct
+    max_num_interviews: int # Maximum number of interviews to conduct
     context: Annotated[list , operator.add] # Contextual information or previous messages appended to the current state
     analysts: Analytics # The analytics object containing the generated analytics
     interview: str # The interview question generated based on the analytics

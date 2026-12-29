@@ -1,7 +1,8 @@
 {
   "dependencies": ["."],
   "graphs": {
-    "agent": "./app/work_flow.py:graph"
+    "create_analysis": "./app/work_flow.py:graph",
+    "interview": "./app/interview.py:graph2"
   },
   "env": ".env"
 }

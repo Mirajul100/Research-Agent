@@ -1,7 +1,8 @@
 from .node import human_feedback
 from langgraph.graph import END
-from .states import GenerateAnalyticsState
+from .states import GenerateAnalyticsState , InterviewState
 from typing import Literal
+from langchain.messages import AIMessage
 
 def should_continue(state: GenerateAnalyticsState) -> Literal["create_analysts", END]:
     """Determines whether to continue the workflow based on human feedback."""
@@ -10,3 +11,16 @@ def should_continue(state: GenerateAnalyticsState) -> Literal["create_analysts",
     if human_feedback_result is not None:
         return "create_analysts"
     return END
+
+def route_message(state: InterviewState , name: str='expert') -> Literal["generate_question", "save_interview"]:
+    """Routes the workflow based on the current state."""
+    
+    messages = state["messages"]
+    max_num_interviews = state.get("max_num_interviews", 2)
+    
+    # Count the number of AI messages from the specified expert
+    num_responses = len([m for m in messages if isinstance(m, AIMessage) and m.name == name])
+    
+    if num_responses >= max_num_interviews:
+        return "save_interview"
+    return "generate_question"

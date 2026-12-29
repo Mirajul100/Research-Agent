@@ -1,10 +1,12 @@
 from .states import GenerateAnalyticsState , InterviewState
 from .objects import Analytics , View , SearchQuery
 from .model import llm
-from .prompts import analysts_instruction , question_instruction , search_instruction , answer_instructions
+from .prompts import analysts_instruction , question_instruction , search_instruction
+from .prompts import answer_instructions , section_writer_instructions
 from langchain.messages import SystemMessage , HumanMessage
 from langgraph.types import interrupt
 from langchain_tavily import TavilySearch 
+from langchain_core.messages import get_buffer_string
 
 def create_analysts(state: GenerateAnalyticsState):
     """"Creates a list of Analytics objects based on the provided state."""
@@ -20,7 +22,10 @@ def create_analysts(state: GenerateAnalyticsState):
     
     # Analyze the topic and human feedback to generate relevant analytics
     analysts = structured_llm.invoke([
-        SystemMessage(content=system_message)]+[HumanMessage(content="Please generate the analytics based on the above instructions.")])
+        SystemMessage(content=system_message)
+        ]+[
+        HumanMessage(content="Please generate the analytics based on the above instructions.")
+        ])
     
     return {'analysts': analysts.analysts}
 
@@ -146,3 +151,34 @@ def generate_answer(state: InterviewState):
     
     # append the answer to the messages
     return {"messages": [answer]}
+
+def save_interview(state: InterviewState):
+    """Saves the interview state to a file."""
+    
+    messages = state['messages']
+    # Convert the messages to a string representation
+    interview = get_buffer_string(messages)
+    
+    return {"interview": interview}
+
+def write_section(state: InterviewState):
+    """Writes a section of the interview based on the provided state."""
+    
+    # state
+    context = state['context']
+    analysts = state['analysts']
+    interview = state['interview']
+    
+    # If the analysts are provided as a dictionary, convert them to an Analytics object
+    if isinstance(analysts, dict):
+        analysts = Analytics.model_validate(analysts)
+        
+    system_message = section_writer_instructions.format(focus=analysts.description)
+    section = llm.invoke([
+        SystemMessage(content=system_message)
+    ]+[
+        HumanMessage(content=f"Based on the following context and interview, write a section about {context} and {interview}:")
+    ])
+    
+    return {"section": [section.content]}
+
