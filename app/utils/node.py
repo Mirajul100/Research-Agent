@@ -1,8 +1,8 @@
-from .states import GenerateAnalyticsState , InterviewState
+from .states import GenerateAnalyticsState , InterviewState , ResearchState
 from .objects import Analytics , View , SearchQuery
 from .model import llm
 from .prompts import analysts_instruction , question_instruction , search_instruction
-from .prompts import answer_instructions , section_writer_instructions
+from .prompts import answer_instructions , section_writer_instructions , report_writer_instructions
 from langchain.messages import SystemMessage , HumanMessage
 from langgraph.types import interrupt
 from langchain_tavily import TavilySearch 
@@ -181,4 +181,95 @@ def write_section(state: InterviewState):
     ])
     
     return {"section": [section.content]}
+
+def write_report(state: ResearchState):
+    """Writes the final report based on the provided state."""
+    
+    # state
+    topic = state['topic']
+    section = state['section']
+    
+    # format str section
+    formatted_str_section = "\n\n".join(f"{section}" for section in section)
+    
+    # system message to guide the LLM's behavior for report writing
+    system_message = report_writer_instructions.format(topic=topic, context=formatted_str_section)
+    write_report = llm.invoke([
+        SystemMessage(content=system_message)
+    ]+[
+        HumanMessage(content=f"Based on the following sections, write a final report about {topic} and {formatted_str_section}:")
+    ])
+    
+    return {'content': write_report.content}
+
+def write_introduction(state: ResearchState):
+    """Writes the introduction section of the report based on the provided state."""
+    
+    # state
+    topic = state['topic']
+    section = state['section']
+    
+    # format str section
+    formatted_str_section = "\n\n".join(f"{section}" for section in section)
+    
+    # system message to guide the LLM's behavior for introduction writing
+    system_message = report_writer_instructions.format(topic=topic, context=formatted_str_section)
+    write_introduction = llm.invoke([
+        SystemMessage(content=system_message)
+    ]+[
+        HumanMessage(content=f"Based on the following sections, write an introduction about {topic} and {formatted_str_section}:")
+    ])
+    
+    return {'introduction': write_introduction.content}
+
+def write_conclusion(state: ResearchState):
+    """Writes the conclusion section of the report based on the provided state."""
+    
+    # state
+    topic = state['topic']
+    section = state['section']
+    
+    # format str section
+    formatted_str_section = "\n\n".join(f"{section}" for section in section)
+    
+    # system message to guide the LLM's behavior for conclusion writing
+    system_message = report_writer_instructions.format(topic=topic, context=formatted_str_section)
+    write_conclusion = llm.invoke([
+        SystemMessage(content=system_message)
+    ]+[
+        HumanMessage(content=f"Based on the following sections, write a conclusion about {topic} and {formatted_str_section}:")
+    ])
+    
+    return {'conclusion': write_conclusion.content}
+
+def finalize_report(state: ResearchState) -> dict:
+    """The 'reduce' step: gather all sections, combine them, and format the final report."""
+    # Save full final report
+    content = state["content"]
+
+    if content.startswith("## Insights"):
+        content = content.removeprefix("## Insights").lstrip()
+
+    sources = None
+    if "## Sources" in content:
+        content, _, sources = content.partition("\n## Sources\n")
+        sources = sources.strip() or None
+
+    parts = [
+        state.get("introduction", ""),
+        "---",
+        content.strip(),
+        "---",
+        state.get("conclusion", ""),
+    ]
+
+    final_report = "\n\n".join(part for part in parts if part)
+
+    if sources:
+        final_report += f"\n\n## Sources\n{sources}"
+
+    return {"final_report": final_report}
+    
+    
+
 

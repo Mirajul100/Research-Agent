@@ -1,8 +1,9 @@
 from .node import human_feedback
 from langgraph.graph import END
-from .states import GenerateAnalyticsState , InterviewState
+from .states import GenerateAnalyticsState , InterviewState , ResearchState
 from typing import Literal
-from langchain.messages import AIMessage
+from langchain.messages import AIMessage , HumanMessage
+from langgraph.types import Send
 
 def should_continue(state: GenerateAnalyticsState) -> Literal["create_analysts", END]:
     """Determines whether to continue the workflow based on human feedback."""
@@ -24,3 +25,22 @@ def route_message(state: InterviewState , name: str='expert') -> Literal["genera
     if num_responses >= max_num_interviews:
         return "save_interview"
     return "generate_question"
+
+def start_all_interviews(state: ResearchState):
+    """Starts all interviews based on the provided state."""
+    
+    human_feedback = state.get("human_feedback", None)
+    
+    if human_feedback:
+        return "create_analysts"
+    else:
+        topic = state['topic']
+        interview = [
+            Send(
+                "run_interview",{
+                    "analysts": analysts,
+                    "messages": [HumanMessage(content=f"So you said you were writing an article about: {topic}.")],
+                }
+            )for analysts in state['analysts']
+        ]
+        return interview

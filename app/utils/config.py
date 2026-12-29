@@ -8,7 +8,9 @@ class Settings(BaseSettings):
     app_name: str = "ResearchOne"
     app_version: str = "0.1.0"
     gemini_model: str = "gemini-helium"
+    mistral_model: str = "mistral-small-latest"
     gemini_api_key: str = ""
+    mistral_api_key: str = ""
     tavily_api_key: str = ""
     temperature: float = 0
 

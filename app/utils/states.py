@@ -18,3 +18,14 @@ class InterviewState(MessagesState):
     analysts: Analytics # The analytics object containing the generated analytics
     interview: str # The interview question generated based on the analytics
     section: list # List of sections for the interview
+    
+class ResearchState(TypedDict):
+    topic: str # Research topic for which analytics are being generated
+    max_analytics: int # Maximum number of analytics to generate
+    human_feedback: NotRequired[Optional[str]] # Feedback from the human user
+    analysts: Optional[List[Analytics]] # List of analytics generated for the given topic
+    section: Annotated[list , operator.add] # List of sections for the interview
+    introduction : str # Introduction section for the research
+    content : str # Content section for the research
+    conclusion : str # Conclusion section for the research
+    final_report : str # Final report generated based on the research
