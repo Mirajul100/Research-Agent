@@ -7,7 +7,7 @@ from langgraph.types import Send
 
 def should_continue(state: GenerateAnalyticsState) -> Literal["create_analysts", END]:
     """Determines whether to continue the workflow based on human feedback."""
-    human_feedback_result = state.get('human_analyst_feedback', None)
+    human_feedback_result = state.get('human_feedback', None)
     
     if human_feedback_result is not None:
         return "create_analysts"
@@ -37,7 +37,7 @@ def start_all_interviews(state: ResearchState):
         topic = state['topic']
         interview = [
             Send(
-                "run_interview",{
+                "start_interviews",{
                     "analysts": analysts,
                     "messages": [HumanMessage(content=f"So you said you were writing an article about: {topic}.")],
                 }

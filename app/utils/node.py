@@ -8,6 +8,23 @@ from langgraph.types import interrupt
 from langchain_tavily import TavilySearch 
 from langchain_core.messages import get_buffer_string
 
+
+def _message_text(content) -> str:
+    """Convert text or provider content blocks into plain text for graph state."""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        text_parts = []
+        for block in content:
+            if isinstance(block, str):
+                text_parts.append(block)
+            elif isinstance(block, dict) and isinstance(block.get("text"), str):
+                text_parts.append(block["text"])
+            elif isinstance(getattr(block, "text", None), str):
+                text_parts.append(block.text)
+        return "".join(text_parts)
+    return "" if content is None else str(content)
+
 def create_analysts(state: GenerateAnalyticsState):
     """"Creates a list of Analytics objects based on the provided state."""
     topic = state['topic']
@@ -52,7 +69,6 @@ def human_feedback(state: GenerateAnalyticsState):
     if not isinstance(feedback, str):
         return {
             "human_feedback": None,
-            "human_analyst_feedback": None,
         }
 
     feedback = feedback.strip()
@@ -60,12 +76,10 @@ def human_feedback(state: GenerateAnalyticsState):
     if feedback.lower() in {"", "yes", "perfect", "continue", "approved"}:
         return {
             "human_feedback": None,
-            "human_analyst_feedback": None,
         }
 
     return {
         "human_feedback": feedback,
-        "human_analyst_feedback": feedback,
     }
 
 def generate_question(state: InterviewState):
@@ -82,7 +96,9 @@ def generate_question(state: InterviewState):
     system_message = question_instruction.format(goals=analysts.persona)
     question = llm.invoke([
         SystemMessage(content=system_message),
-    ]+messages)
+    ] + messages + [
+        HumanMessage(content="Continue the interview by asking one focused follow-up question.")
+    ])
     
     return {"messages":[question]}
 
@@ -100,7 +116,9 @@ def search_web1(state: InterviewState):
     # Analyze the conversation history to generate a concise search query
     search_query = structured_llm.invoke([
         SystemMessage(content=search_instruction_system_message)
-    ]+state['messages'])
+    ] + state['messages'] + [
+        HumanMessage(content="Using the conversation above, return a concise web search query for the analyst's latest question.")
+    ])
     
     # Search the web
     data = tavily_search.invoke({"query": search_query.search_query})
@@ -130,7 +148,9 @@ def search_web2(state: InterviewState):
     # Analyze the conversation history to generate a concise search query
     search_query = structured_llm.invoke([
         SystemMessage(content=search_instruction_system_message)
-    ]+state['messages'])
+    ] + state['messages'] + [
+        HumanMessage(content="Using the conversation above, return a concise web search query for the analyst's latest question.")
+    ])
     
     # Search the web
     data = tavily_search.invoke({"query": search_query.search_query})
@@ -161,7 +181,9 @@ def generate_answer(state: InterviewState):
     system_message = answer_instructions.format(goals=analysts.persona, context=context)
     answer = llm.invoke([
         SystemMessage(content=system_message)
-    ]+messages
+    ] + messages + [
+        HumanMessage(content="Answer the analyst's latest question using the provided context.")
+    ]
     )
     
     # name the messages coming from the expert
@@ -198,7 +220,7 @@ def write_section(state: InterviewState):
         HumanMessage(content=f"Based on the following context and interview, write a section about {context} and {interview}:")
     ])
     
-    return {"section": [section.content]}
+    return {"section": [_message_text(section.content)]}
 
 def write_report(state: ResearchState):
     """Writes the final report based on the provided state."""
@@ -218,7 +240,7 @@ def write_report(state: ResearchState):
         HumanMessage(content=f"Based on the following sections, write a final report about {topic} and {formatted_str_section}:")
     ])
     
-    return {'content': write_report.content}
+    return {'content': _message_text(write_report.content)}
 
 def write_introduction(state: ResearchState):
     """Writes the introduction section of the report based on the provided state."""
@@ -238,7 +260,7 @@ def write_introduction(state: ResearchState):
         HumanMessage(content=f"Based on the following sections, write an introduction about {topic} and {formatted_str_section}:")
     ])
     
-    return {'introduction': write_introduction.content}
+    return {'introduction': _message_text(write_introduction.content)}
 
 def write_conclusion(state: ResearchState):
     """Writes the conclusion section of the report based on the provided state."""
@@ -258,36 +280,23 @@ def write_conclusion(state: ResearchState):
         HumanMessage(content=f"Based on the following sections, write a conclusion about {topic} and {formatted_str_section}:")
     ])
     
-    return {'conclusion': write_conclusion.content}
+    return {'conclusion': _message_text(write_conclusion.content)}
 
-def finalize_report(state: ResearchState) -> dict:
-    """The 'reduce' step: gather all sections, combine them, and format the final report."""
+def finalize_report(state: ResearchState):
+    """ The is the "reduce" step where we gather all the sections, combine them, and reflect on them to write the intro/conclusion """
     # Save full final report
-    content = state["content"]
-
+    content = _message_text(state["content"])
     if content.startswith("## Insights"):
-        content = content.removeprefix("## Insights").lstrip()
-
-    sources = None
+        content = content.strip("## Insights")
     if "## Sources" in content:
-        content, _, sources = content.partition("\n## Sources\n")
-        sources = sources.strip() or None
+        try:
+            content, sources = content.split("\n## Sources\n")
+        except:
+            sources = None
+    else:
+        sources = None
 
-    parts = [
-        state.get("introduction", ""),
-        "---",
-        content.strip(),
-        "---",
-        state.get("conclusion", ""),
-    ]
-
-    final_report = "\n\n".join(part for part in parts if part)
-
-    if sources:
-        final_report += f"\n\n## Sources\n{sources}"
-
+    final_report = state["introduction"] + "\n\n---\n\n" + content + "\n\n---\n\n" + state["conclusion"]
+    if sources is not None:
+        final_report += "\n\n## Sources\n" + sources
     return {"final_report": final_report}
-    
-    
-
-
