@@ -9,7 +9,6 @@ settings = get_settings()
 llm = ChatGoogleGenerativeAI(
     model=settings.gemini_model,
     google_api_key=settings.gemini_api_key,
-    temperature=settings.temperature,
     max_retries=2
 )
 

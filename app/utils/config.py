@@ -7,7 +7,7 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 class Settings(BaseSettings):
     app_name: str = "ResearchOne"
     app_version: str = "0.1.0"
-    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_model: str = "gemini-3.1-flash-lite"
     mistral_model: str = "mistral-small-latest"
     groq_model: str = "openai/gpt-oss-120b"
     openai_model: str = "z-ai/glm-5.3:free"

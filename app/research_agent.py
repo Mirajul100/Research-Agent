@@ -23,9 +23,7 @@ builder.add_conditional_edges("human_feedback", start_all_interviews , ['create_
 builder.add_edge("start_interviews", "write_report")
 builder.add_edge("start_interviews", "write_introduction")
 builder.add_edge("start_interviews", "write_conclusion")
-builder.add_edge("write_report", "finalize_report")
-builder.add_edge("write_introduction", "finalize_report")
-builder.add_edge("write_conclusion", "finalize_report")
+builder.add_edge(["write_report", "write_introduction", "write_conclusion"], "finalize_report")
 builder.add_edge("finalize_report", END)
 
 research_graph = builder.compile()

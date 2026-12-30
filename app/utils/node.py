@@ -1,13 +1,12 @@
 from .states import GenerateAnalyticsState , InterviewState , ResearchState
 from .objects import Analytics , View , SearchQuery
 from .model import llm
+from .tools import _make_tavily_search
 from .prompts import analysts_instruction , question_instruction , search_instruction
 from .prompts import answer_instructions , section_writer_instructions , report_writer_instructions
 from langchain.messages import SystemMessage , HumanMessage
 from langgraph.types import interrupt
-from langchain_tavily import TavilySearch 
 from langchain_core.messages import get_buffer_string
-
 
 def _message_text(content) -> str:
     """Convert text or provider content blocks into plain text for graph state."""
@@ -44,7 +43,7 @@ def create_analysts(state: GenerateAnalyticsState):
         HumanMessage(content="Please generate the analytics based on the above instructions.")
         ])
     
-    return {'analysts': analysts.analysts}
+    return {"analysts": [analyst.model_dump() for analyst in analysts.analysts]}
 
 def human_feedback(state: GenerateAnalyticsState):
     """Prompts the user for feedback on the generated analysts and updates the state accordingly."""
@@ -108,7 +107,7 @@ def search_web1(state: InterviewState):
     # Structured output model for the LLM to generate a list of sections
     structured_llm = llm.with_structured_output(schema=SearchQuery)
     # Initialize TavilySearch with a maximum of 3 results
-    tavily_search = TavilySearch(max_results=3)
+    tavily_search = _make_tavily_search()
     
     # System message to guide the LLM's behavior for web search
     search_instruction_system_message = search_instruction.format()
@@ -140,7 +139,7 @@ def search_web2(state: InterviewState):
     # Structured output model for the LLM to generate a list of sections
     structured_llm = llm.with_structured_output(schema=SearchQuery)
     # Initialize TavilySearch with a maximum of 3 results
-    tavily_search = TavilySearch(max_results=3)
+    tavily_search = _make_tavily_search()
     
     # System message to guide the LLM's behavior for web search
     search_instruction_system_message = search_instruction.format()
@@ -287,7 +286,7 @@ def finalize_report(state: ResearchState):
     # Save full final report
     content = _message_text(state["content"])
     if content.startswith("## Insights"):
-        content = content.strip("## Insights")
+        content = content.removeprefix("## Insights").strip()
     if "## Sources" in content:
         try:
             content, sources = content.split("\n## Sources\n")
