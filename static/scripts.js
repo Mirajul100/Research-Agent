@@ -3,9 +3,22 @@ const THEME_KEY = "researchone.theme.v1";
 const MAX_ANALYTICS_KEY = "researchone.max_analytics.v1";
 const MAX_HISTORY = 60;
 const REQUEST_LIMIT_MS = 15 * 60 * 1000;
+const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+function lucideIcon(name) {
+  const icon = document.createElementNS(SVG_NAMESPACE, "svg");
+  icon.classList.add("lucide-icon");
+  icon.setAttribute("viewBox", "0 0 24 24");
+  icon.setAttribute("aria-hidden", "true");
+  icon.setAttribute("focusable", "false");
+  const use = document.createElementNS(SVG_NAMESPACE, "use");
+  use.setAttribute("href", `#lucide-${name}`);
+  icon.append(use);
+  return icon;
+}
+
 const elements = {
   shell: $("#app-shell"),
   sidebar: $("#sidebar"),
@@ -31,9 +44,9 @@ const elements = {
 function readMaxAnalytics() {
   try {
     const value = Number(localStorage.getItem(MAX_ANALYTICS_KEY));
-    return Number.isInteger(value) && value >= 1 && value <= 10 ? value : 2;
+    return Number.isInteger(value) && value >= 1 && value <= 3 ? value : 1;
   } catch {
-    return 2;
+    return 1;
   }
 }
 
@@ -149,7 +162,7 @@ function renderHistory() {
       remove.className = "history-delete";
       remove.type = "button";
       remove.dataset.deleteSession = session.id;
-      remove.textContent = "Delete";
+      remove.append(lucideIcon("trash"));
       remove.setAttribute("aria-label", `Delete ${session.query}`);
       row.append(open, remove);
       group.append(row);
@@ -320,7 +333,7 @@ function renderActivity(items) {
     empty.className = "empty-panel";
     const icon = document.createElement("span");
     icon.className = "empty-panel-icon";
-    icon.textContent = "◷";
+    icon.append(lucideIcon("clock"));
     const text = document.createElement("p");
     text.textContent = "Activity will appear when research starts.";
     empty.append(icon, text);
@@ -372,10 +385,50 @@ function safeRenderMarkdown(markdown) {
     if (["http:", "https:"].includes(url.protocol)) {
       link.target = "_blank";
       link.rel = "noopener noreferrer";
+      if (/^https?:\/\/\S+$/i.test(link.textContent.trim())) link.classList.add("report-source-link");
     }
   });
   decorateCitations();
+  groupSourceLinks();
   decorateHeadings();
+}
+
+function groupSourceLinks() {
+  for (const paragraph of $$(".report-document p")) {
+    const nodes = [...paragraph.childNodes];
+    const isSourceLink = (node) => node instanceof HTMLAnchorElement && node.classList.contains("report-source-link");
+    if (!nodes.some(isSourceLink)) continue;
+    if (!nodes.every((node) => (
+      (node.nodeType === Node.TEXT_NODE && !node.textContent.trim())
+      || isSourceLink(node)
+      || (node instanceof HTMLButtonElement && node.classList.contains("citation-button"))
+    ))) continue;
+
+    const list = document.createElement("ul");
+    list.className = "report-source-list";
+    const rows = [];
+    let row = null;
+    let pending = [];
+    for (const node of nodes) {
+      if (isSourceLink(node)) {
+        if (row) rows.push(row);
+        row = document.createElement("li");
+        row.className = "report-source-row";
+        row.append(...pending, node);
+        pending = [];
+      } else {
+        pending.push(node);
+      }
+    }
+    if (row) {
+      row.append(...pending);
+      rows.push(row);
+    }
+    const sourceNumber = (item) => Number(item.querySelector(".citation-button")?.textContent.match(/\d+/)?.[0] || Infinity);
+    rows.sort((a, b) => sourceNumber(a) - sourceNumber(b));
+    list.append(...rows);
+    paragraph.replaceWith(list);
+  }
 }
 
 function decorateCitations() {
@@ -440,14 +493,15 @@ function renderSources(sources) {
     empty.className = "empty-panel";
     const icon = document.createElement("span");
     icon.className = "empty-panel-icon";
-    icon.textContent = "⌁";
+    icon.append(lucideIcon("link"));
     const text = document.createElement("p");
     text.textContent = "Sources will appear when the report is ready.";
     empty.append(icon, text);
     elements.sourceList.append(empty);
     return;
   }
-  for (const source of sources) {
+  const orderedSources = [...sources].sort((a, b) => Number(a.id) - Number(b.id));
+  for (const source of orderedSources) {
     const card = document.createElement("article");
     card.className = "source-card";
     card.id = `source-${source.id}`;
@@ -476,14 +530,12 @@ function renderSources(sources) {
           link.href = url.href;
           link.target = "_blank";
           link.rel = "noopener noreferrer";
-          link.textContent = "Open source";
-          const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-          icon.setAttribute("viewBox", "0 0 16 16");
-          icon.setAttribute("aria-hidden", "true");
-          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-          path.setAttribute("d", "M6 3H3.5A1.5 1.5 0 0 0 2 4.5v8A1.5 1.5 0 0 0 3.5 14h8a1.5 1.5 0 0 0 1.5-1.5V10M9 2h5v5m0-5L7 9");
-          icon.append(path);
-          link.append(icon);
+          const label = source.domain || url.hostname;
+          link.textContent = `Open source: ${label}`;
+          link.setAttribute("aria-label", `Open source: ${source.title || label}`);
+          const videoHosts = ["youtube.com", "youtu.be", "vimeo.com"];
+          const isVideo = videoHosts.some((host) => url.hostname === host || url.hostname.endsWith(`.${host}`));
+          link.append(lucideIcon(isVideo ? "video" : "external-link"));
           card.append(link);
         }
       } catch {
@@ -826,13 +878,16 @@ function notify(message, kind = "") {
     const mark = document.createElement("span");
     mark.className = "toast-mark";
     mark.setAttribute("aria-hidden", "true");
-    mark.textContent = "✓";
+    mark.append(lucideIcon("check"));
     toast.append(mark, document.createTextNode(message));
   } else {
     toast.textContent = message;
   }
   region.append(toast);
-  window.setTimeout(() => toast.remove(), 3600);
+  window.setTimeout(() => {
+    toast.classList.add("is-leaving");
+    window.setTimeout(() => toast.remove(), 150);
+  }, 3600);
 }
 
 function openCitation(sourceId) {
@@ -869,6 +924,7 @@ function toggleSidebar() {
     const collapsed = !elements.shell.classList.contains("sidebar-collapsed");
     transitionWorkspace(() => elements.shell.classList.toggle("sidebar-collapsed", collapsed));
     $("#collapse-sidebar").setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+    $("#collapse-sidebar").replaceChildren(lucideIcon(collapsed ? "panel-left-open" : "panel-left-close"));
     $("#new-research").setAttribute("aria-label", collapsed ? "Start new research" : "New research");
   }
 }
@@ -906,6 +962,7 @@ function applyTheme(theme) {
   $("meta[name='theme-color']").content = selected === "dark" ? "#0d0f12" : "#f5f6f7";
   $("#theme-label").textContent = selected === "dark" ? "Light appearance" : "Dark appearance";
   $("#theme-toggle").setAttribute("aria-label", `Switch to ${selected === "dark" ? "light" : "dark"} appearance`);
+  $("#theme-symbol").replaceChildren(lucideIcon(selected === "dark" ? "sun" : "moon"));
   try { localStorage.setItem(THEME_KEY, selected); } catch { /* Keep the selected appearance for this page view. */ }
 }
 
@@ -918,9 +975,9 @@ $("#research-form").addEventListener("submit", (event) => {
     return;
   }
   const maxAnalytics = Number(elements.maxAnalytics.value);
-  if (!Number.isInteger(maxAnalytics) || maxAnalytics < 1 || maxAnalytics > 10) {
+  if (!Number.isInteger(maxAnalytics) || maxAnalytics < 1 || maxAnalytics > 3) {
     elements.maxAnalytics.focus();
-    notify("Choose between 1 and 10 analysts.", "error");
+    notify("Choose between 1 and 3 analysts.", "error");
     return;
   }
   try { localStorage.setItem(MAX_ANALYTICS_KEY, String(maxAnalytics)); } catch { /* Use the selected count for this run. */ }
@@ -1065,6 +1122,47 @@ $("#toggle-workflow").addEventListener("click", () => {
   $("#toggle-workflow").textContent = expanded ? "Expand" : "Collapse";
 });
 
+let historySwipe = null;
+let swallowHistoryClick = false;
+elements.historyList.addEventListener("pointerdown", (event) => {
+  const row = event.target.closest(".history-item");
+  if (!row || event.button > 0) return;
+  historySwipe = { row, pointerId: event.pointerId, x: event.clientX, y: event.clientY, horizontal: false };
+});
+elements.historyList.addEventListener("pointermove", (event) => {
+  if (!historySwipe || historySwipe.pointerId !== event.pointerId) return;
+  const dx = event.clientX - historySwipe.x;
+  const dy = event.clientY - historySwipe.y;
+  if (!historySwipe.horizontal && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) + 4) {
+    historySwipe.horizontal = true;
+    historySwipe.row.setPointerCapture(event.pointerId);
+  }
+  if (!historySwipe.horizontal) return;
+  event.preventDefault();
+  historySwipe.row.querySelector(".history-open").style.transform = `translateX(${Math.max(-56, Math.min(0, dx))}px)`;
+});
+const finishHistorySwipe = (event) => {
+  if (!historySwipe || historySwipe.pointerId !== event.pointerId) return;
+  const { row, x, horizontal } = historySwipe;
+  const dx = event.clientX - x;
+  if (horizontal) {
+    const swiped = dx < -38;
+    row.classList.toggle("is-swiped", swiped);
+    row.querySelector(".history-open").style.transform = swiped ? "translateX(-56px)" : "";
+    swallowHistoryClick = true;
+    window.setTimeout(() => { swallowHistoryClick = false; }, 0);
+  }
+  historySwipe = null;
+};
+elements.historyList.addEventListener("pointerup", finishHistorySwipe);
+elements.historyList.addEventListener("pointercancel", finishHistorySwipe);
+elements.historyList.addEventListener("click", (event) => {
+  if (!swallowHistoryClick) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  swallowHistoryClick = false;
+}, true);
+
 document.addEventListener("keydown", (event) => {
   const target = event.target;
   const typing = target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
@@ -1077,7 +1175,9 @@ document.addEventListener("keydown", (event) => {
     event.preventDefault();
     $("#history-search").focus();
   }
-  if (event.key === "Escape") closeDrawers();
+  if (event.key === "Escape") {
+    closeDrawers();
+  }
 });
 
 const savedTheme = (() => {

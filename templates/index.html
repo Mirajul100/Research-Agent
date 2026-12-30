@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0d0f12" />
+    <meta name="theme-color" content="#141415" />
     <meta name="description" content="ResearchOne organizes research, source links, and citations into one report." />
     <title>ResearchOne — Research workspace</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='14' fill='%236366f1'/%3E%3Cpath d='M11 24h7l4-10 6 20 4-10h5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='14' fill='%237774d6'/%3E%3Cpath d='M11 24h7l4-10 6 20 4-10h5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="/static/fonts.css" />
     <link rel="stylesheet" href="/static/style.css" />
     <script defer src="https://cdn.jsdelivr.net/npm/marked@18.4.5/lib/marked.umd.js"></script>
@@ -14,6 +14,29 @@
     <script defer src="/static/scripts.js"></script>
   </head>
   <body>
+    <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+      <symbol id="lucide-activity" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
+      <symbol id="lucide-panel-left-close" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></symbol>
+      <symbol id="lucide-panel-left-open" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></symbol>
+      <symbol id="lucide-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+      <symbol id="lucide-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+      <symbol id="lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+      <symbol id="lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></symbol>
+      <symbol id="lucide-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="lucide-panel-right" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></symbol>
+      <symbol id="lucide-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+      <symbol id="lucide-download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+      <symbol id="lucide-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol>
+      <symbol id="lucide-external-link" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+      <symbol id="lucide-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+      <symbol id="lucide-link" viewBox="0 0 24 24"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"/><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"/><path d="m9 15 6-6"/></symbol>
+      <symbol id="lucide-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="lucide-video" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+      <symbol id="lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+      <symbol id="lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+      <symbol id="lucide-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+      <symbol id="lucide-trash" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    </svg>
     <div class="app-shell" id="app-shell">
       <button class="drawer-scrim" id="drawer-scrim" type="button" aria-label="Close navigation"></button>
 
@@ -21,27 +44,26 @@
         <div class="brand-row">
           <a class="brand" href="/" aria-label="ResearchOne home">
             <span class="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 32 32" fill="none"><path d="M5 16h5l3-8 5 16 3-8h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25.5" cy="8" r="2.5" fill="currentColor"/></svg>
+              <svg class="lucide-icon" viewBox="0 0 24 24"><use href="#lucide-activity"/></svg>
             </span>
             <span class="brand-copy"><strong>ResearchOne</strong><small>Research workspace</small></span>
           </a>
           <button class="icon-button sidebar-collapse" id="collapse-sidebar" type="button" aria-label="Collapse sidebar" title="Collapse sidebar">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5M3.5 4.5v11"/></svg>
+            <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-panel-left-close"/></svg>
           </button>
           <button class="icon-button mobile-only" id="close-sidebar" type="button" aria-label="Close navigation">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>
+            <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg>
           </button>
         </div>
 
         <button class="new-research" id="new-research" type="button">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>
+          <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-plus"/></svg>
           <span>New research</span>
           <kbd>⌘ K</kbd>
         </button>
-
         <div class="history-tools">
           <label class="search-box" for="history-search">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.7"/><path d="m13 13 4 4"/></svg>
+            <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-search"/></svg>
             <input id="history-search" type="search" aria-label="Search research history" placeholder="Search research" autocomplete="off" />
             <kbd>/</kbd>
           </label>
@@ -54,7 +76,7 @@
         <div class="sidebar-footer">
           <p class="local-note"><span class="local-dot"></span>Saved on this device</p>
           <button class="theme-button" id="theme-toggle" type="button">
-            <span class="theme-symbol" aria-hidden="true">◐</span><span id="theme-label">Light appearance</span>
+            <span class="theme-symbol" id="theme-symbol" aria-hidden="true"><svg class="lucide-icon" viewBox="0 0 24 24"><use href="#lucide-sun"/></svg></span><span id="theme-label">Light appearance</span>
           </button>
           <a class="sidebar-help" href="mailto:" id="help-link" hidden>Help</a>
         </div>
@@ -64,14 +86,14 @@
         <header class="topbar">
           <div class="topbar-start">
             <button class="icon-button mobile-only" id="open-sidebar" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>
+              <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-menu"/></svg>
             </button>
-            <div class="breadcrumb"><span>Workspace</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg><strong id="topbar-title">New research</strong></div>
+            <div class="breadcrumb"><span>Workspace</span><svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-chevron-right"/></svg><strong id="topbar-title">New research</strong></div>
           </div>
           <div class="topbar-actions">
             <span class="connection-pill" id="connection-status" role="status"><span class="connection-dot"></span><span>Connecting</span></span>
             <button class="icon-button inspector-toggle" id="toggle-inspector" type="button" aria-label="Toggle research details" aria-controls="inspector" aria-expanded="true">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3" width="15" height="14" rx="2"/><path d="M11.5 3v14"/></svg>
+              <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-panel-right"/></svg>
             </button>
           </div>
         </header>
@@ -79,43 +101,54 @@
         <div class="workspace-scroll" id="workspace-scroll">
           <section class="landing" id="landing" aria-labelledby="landing-title">
             <div class="landing-inner">
-              <div class="hero-mark" aria-hidden="true">
-                <svg viewBox="0 0 48 48" fill="none"><path d="M8 24h7l4-11 8 22 5-11h8"/><circle class="hero-node" cx="38" cy="14" r="3"/></svg>
-              </div>
-              <h1 id="landing-title">What would you like<br class="desktop-break" /> to research?</h1>
-              <p class="landing-subtitle">ResearchOne organizes research, source links, and citations into one report.</p>
-
-              <form class="research-composer" id="research-form">
-                <label class="sr-only" for="research-query">Your research question</label>
-                <textarea id="research-query" name="query" rows="2" maxlength="12000" placeholder="Ask a research question…" required></textarea>
-                <div class="composer-bottom">
-                  <div class="composer-left">
-                    <button class="clear-input" id="clear-query" type="button" aria-label="Clear research question" title="Clear question">
-                      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 6 8 8m0-8-8 8"/></svg>
-                    </button>
-                    <label class="analyst-setting" for="max-analytics">
-                      <span>Analysts</span>
-                      <input id="max-analytics" name="max_analytics" type="number" min="1" max="10" step="1" value="2" inputmode="numeric" aria-label="Number of analysts, from 1 to 10" />
-                    </label>
-                    <span class="shortcut-hint"><kbd>Ctrl</kbd><span>+</span><kbd>Enter</kbd> to research</span>
-                  </div>
-                  <div class="composer-right">
-                    <button class="primary-button" id="start-research" type="submit">
-                      <span>Start research</span>
-                    </button>
-                  </div>
+              <div class="landing-copy">
+                <div class="hero-mark" aria-hidden="true">
+                  <svg class="lucide-icon" viewBox="0 0 24 24"><use href="#lucide-activity"/></svg>
                 </div>
-              </form>
+                <p class="eyebrow">Research, with the trail intact</p>
+                <h1 id="landing-title">What would you like to research?</h1>
+                <p class="landing-subtitle">Follow progress, read a cited report, and inspect its sources in one workspace.</p>
 
+                <form class="research-composer" id="research-form">
+                  <label class="sr-only" for="research-query">Your research question</label>
+                  <textarea id="research-query" name="query" rows="2" maxlength="12000" placeholder="Ask a research question…" required></textarea>
+                  <div class="composer-bottom">
+                    <div class="composer-left">
+                      <button class="clear-input" id="clear-query" type="button" aria-label="Clear research question" title="Clear question">
+                        <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg>
+                      </button>
+                      <label class="analyst-setting" for="max-analytics">
+                        <span>Analysts</span>
+                        <input id="max-analytics" name="max_analytics" type="number" min="1" max="3" step="1" value="1" inputmode="numeric" aria-label="Number of analysts, from 1 to 3" />
+                      </label>
+                      <span class="shortcut-hint"><kbd>Ctrl</kbd><span>+</span><kbd>Enter</kbd> to research</span>
+                    </div>
+                    <div class="composer-right">
+                      <button class="primary-button" id="start-research" type="submit">
+                        <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-arrow-up"/></svg>
+                        <span>Start research</span>
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              <aside class="workflow-preview" aria-label="Research workspace features">
+                <p class="eyebrow">A clear path from question to report</p>
+                <ol>
+                  <li><span>01</span><div><strong>Follow progress</strong><p>See the research workflow as it runs.</p></div></li>
+                  <li><span>02</span><div><strong>Read with context</strong><p>Inline citations connect the report to its sources.</p></div></li>
+                  <li><span>03</span><div><strong>Inspect the evidence</strong><p>Open source details alongside your report.</p></div></li>
+                </ol>
+              </aside>
               <div class="suggestion-section">
                 <div class="section-label">Suggested questions</div>
                 <div class="suggestion-grid" id="suggestion-grid">
-                  <button class="suggestion-card" type="button" data-query="Research the future of artificial intelligence" aria-label="Use prompt: Research the future of artificial intelligence">Use: Research the future of artificial intelligence</button>
-                  <button class="suggestion-card" type="button" data-query="Compare RAG and Agentic RAG" aria-label="Use prompt: Compare RAG and Agentic RAG">Use: Compare RAG and Agentic RAG</button>
-                  <button class="suggestion-card" type="button" data-query="Analyze modern AI agent frameworks" aria-label="Use prompt: Analyze modern AI agent frameworks">Use: Analyze modern AI agent frameworks</button>
-                  <button class="suggestion-card" type="button" data-query="Research the impact of renewable energy" aria-label="Use prompt: Research the impact of renewable energy">Use: Research the impact of renewable energy</button>
-                  <button class="suggestion-card" type="button" data-query="Explore the latest cybersecurity trends" aria-label="Use prompt: Explore the latest cybersecurity trends">Use: Explore the latest cybersecurity trends</button>
-                  <button class="suggestion-card" type="button" data-query="Analyze the future of large language models" aria-label="Use prompt: Analyze the future of large language models">Use: Analyze the future of large language models</button>
+                  <button class="suggestion-card" type="button" data-query="Research the future of artificial intelligence" aria-label="Research the future of artificial intelligence">Research the future of artificial intelligence</button>
+                  <button class="suggestion-card" type="button" data-query="Compare RAG and Agentic RAG" aria-label="Compare RAG and Agentic RAG">Compare RAG and Agentic RAG</button>
+                  <button class="suggestion-card" type="button" data-query="Analyze modern AI agent frameworks" aria-label="Analyze modern AI agent frameworks">Analyze modern AI agent frameworks</button>
+                  <button class="suggestion-card" type="button" data-query="Research the impact of renewable energy" aria-label="Research the impact of renewable energy">Research the impact of renewable energy</button>
+                  <button class="suggestion-card" type="button" data-query="Explore the latest cybersecurity trends" aria-label="Explore the latest cybersecurity trends">Explore the latest cybersecurity trends</button>
+                  <button class="suggestion-card" type="button" data-query="Analyze the future of large language models" aria-label="Analyze the future of large language models">Analyze the future of large language models</button>
                 </div>
               </div>
             </div>
@@ -129,9 +162,9 @@
                 <div class="research-meta"><span id="research-date"></span></div>
               </div>
               <div class="report-actions" id="report-actions" hidden>
-                <button class="quiet-button" id="copy-report" type="button"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="6" y="5" width="9" height="10" rx="1.5"/><path d="M12 5V3.5A1.5 1.5 0 0 0 10.5 2h-6A1.5 1.5 0 0 0 3 3.5v8A1.5 1.5 0 0 0 4.5 13H6"/></svg><span>Copy Markdown</span></button>
-                <button class="quiet-button" id="download-report" type="button"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2.5v9m-3.5-3L9 12l3.5-3.5M3 14v1.5h12V14"/></svg><span>Download .md</span></button>
-                <button class="quiet-button" id="print-report" type="button"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 6V2.5h8V6M5 12H3.5A1.5 1.5 0 0 1 2 10.5v-3A1.5 1.5 0 0 1 3.5 6h11A1.5 1.5 0 0 1 16 7.5v3a1.5 1.5 0 0 1-1.5 1.5H13M5 10.5h8V16H5z"/></svg><span>Print or save PDF</span></button>
+                <button class="quiet-button" id="copy-report" type="button"><svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-copy"/></svg><span>Copy Markdown</span></button>
+                <button class="quiet-button" id="download-report" type="button"><svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-download"/></svg><span>Download .md</span></button>
+                <button class="quiet-button" id="print-report" type="button"><svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-printer"/></svg><span>Print or save PDF</span></button>
               </div>
             </div>
 
@@ -180,17 +213,17 @@
             <button class="inspector-tab" id="sources-tab" type="button" role="tab" aria-selected="false" aria-controls="sources-panel" data-panel="sources">Sources <span class="tab-count" id="source-count">0</span></button>
             <button class="inspector-tab" id="contents-tab" type="button" role="tab" aria-selected="false" aria-controls="contents-panel" data-panel="contents">Contents</button>
           </div>
-          <button class="icon-button mobile-only" id="close-inspector" type="button" aria-label="Close research details"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10m0-10L5 15"/></svg></button>
+          <button class="icon-button mobile-only" id="close-inspector" type="button" aria-label="Close research details"><svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button>
         </div>
         <section class="inspector-panel activity-panel" id="activity-panel" role="tabpanel" aria-labelledby="activity-tab">
           <div class="panel-toolbar"><p class="panel-heading">Live activity</p><div><button class="mini-tool" id="copy-activity" type="button" title="Copy activity log">Copy log</button><button class="mini-tool" id="clear-activity" type="button" title="Clear displayed activity">Clear log</button></div></div>
           <p class="activity-note">Events received from the research backend. Times are local to this browser.</p>
-          <div class="activity-feed" id="activity-feed" aria-live="polite"><div class="empty-panel"><span class="empty-panel-icon">◷</span><p>Activity will appear when research starts.</p></div></div>
+          <div class="activity-feed" id="activity-feed" aria-live="polite"><div class="empty-panel"><span class="empty-panel-icon"><svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-clock"/></svg></span><p>Activity will appear when research starts.</p></div></div>
         </section>
         <section class="inspector-panel sources-panel" id="sources-panel" role="tabpanel" aria-labelledby="sources-tab" hidden>
           <p class="panel-heading">Sources</p>
           <p class="panel-subheading">References extracted from the completed report.</p>
-          <div class="source-list" id="source-list"><div class="empty-panel"><span class="empty-panel-icon">⌁</span><p>Sources will appear when the report is ready.</p></div></div>
+          <div class="source-list" id="source-list"><div class="empty-panel"><span class="empty-panel-icon"><svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-link"/></svg></span><p>Sources will appear when the report is ready.</p></div></div>
         </section>
         <section class="inspector-panel contents-panel" id="contents-panel" role="tabpanel" aria-labelledby="contents-tab" hidden>
           <p class="panel-heading">In this report</p>
