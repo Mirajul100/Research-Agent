@@ -1,8 +1,4 @@
-"""FastAPI entry point for the LangGraph research agent.
-
-Run from the project root with:
-    uvicorn main:app --reload
-"""
+"""API application for the LangGraph research agent."""
 
 from __future__ import annotations
 
@@ -10,15 +6,12 @@ import asyncio
 import json
 import logging
 import re
-from pathlib import Path
 from time import monotonic
 from urllib.parse import urlparse
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
-from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
+from fastapi.responses import StreamingResponse
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 from pydantic import BaseModel, Field
@@ -26,13 +19,8 @@ from pydantic import BaseModel, Field
 from app.research_agent import builder
 
 
-ROOT = Path(__file__).resolve().parent.parent
 app = FastAPI(title="ResearchOne")
 logger = logging.getLogger(__name__)
-templates = Jinja2Templates(directory=str(ROOT / "templates"))
-
-# human_feedback 
-# must have a checkpointer to resume the same session on a later request.
 research_graph = builder.compile(checkpointer=InMemorySaver())
 
 app.add_middleware(
@@ -42,12 +30,11 @@ app.add_middleware(
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type", "Accept", "Last-Event-ID"],
 )
-app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
 
 class ResearchRequest(BaseModel):
     query: str = Field(min_length=1, max_length=12_000)
-    max_analytics: int = Field(default=2, ge=1, le=10)
+    max_analytics: int = Field(default=2, ge=1, le=3)
     session_id: str = Field(min_length=1, max_length=128)
 
 
@@ -62,7 +49,6 @@ def _sse(event: str, payload: dict) -> str:
 
 
 def _read_interrupt(update: dict) -> dict | None:
-    """Find LangGraph interrupt data in top-level or node-scoped updates."""
     candidates = [update, *(value for value in update.values() if isinstance(value, dict))]
     for candidate in candidates:
         interrupts = candidate.get("__interrupt__")
@@ -174,11 +160,6 @@ def _stream_response(events) -> StreamingResponse:
     )
 
 
-@app.get("/", include_in_schema=False)
-async def home(request: Request):
-    return templates.TemplateResponse(request=request, name="index.html", context={})
-
-
 @app.get("/api/health")
 async def health() -> dict[str, str]:
     return {"status": "ok", "agent": "langgraph"}
@@ -215,10 +196,3 @@ async def resume_research(payload: FeedbackRequest, request: Request) -> Streami
             yield event
 
     return _stream_response(events())
-
-
-@app.exception_handler(404)
-async def not_found(request: Request, exc: HTTPException):
-    if "text/html" in request.headers.get("accept", "") and (ROOT / "static" / "404.html").exists():
-        return FileResponse(ROOT / "static" / "404.html", status_code=404)
-    return JSONResponse({"detail": "Not found"}, status_code=404)
