@@ -1,0 +1,327 @@
+.research-view {
+  width: min(100%, 888px);
+  margin: 0 auto;
+  padding: var(--space-9) clamp(var(--space-5), 4vw, var(--space-13))
+    var(--space-12);
+}
+.research-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+.research-heading-copy {
+  min-width: 0;
+}
+.research-header .eyebrow {
+  margin-bottom: var(--space-2);
+}
+.research-header h1 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.research-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+.meta-separator {
+  width: var(--space-1);
+  height: var(--space-1);
+  border-radius: 50%;
+  background: var(--text-tertiary);
+}
+.report-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding-top: var(--space-4);
+}
+.quiet-button {
+  display: inline-flex;
+  min-height: var(--space-11);
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--text-secondary);
+  background: transparent;
+  font-size: 10px;
+  cursor: pointer;
+}
+.quiet-button:hover {
+  border-color: var(--border);
+  color: var(--text-primary);
+  background: var(--bg-surface);
+}
+.quiet-button svg {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+.workflow-card {
+  margin: 0 0 var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+}
+.workflow-card-head {
+  display: flex;
+  min-height: var(--space-12);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 var(--space-3);
+}
+.workflow-title-wrap {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-2);
+}
+.workflow-title-wrap h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+.workflow-pulse {
+  width: var(--space-2);
+  height: var(--space-2);
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+}
+.workflow-card[data-state="running"] .workflow-pulse {
+  background: var(--primary-strong);
+  animation: live-pulse 1.8s ease-in-out infinite;
+}
+.workflow-card[data-state="waiting"] .workflow-pulse {
+  background: var(--warning);
+}
+.workflow-card[data-state="complete"] .workflow-pulse {
+  background: var(--success);
+}
+.workflow-card[data-state="failed"] .workflow-pulse {
+  background: var(--error);
+}
+.workflow-state {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--text-tertiary);
+  background: var(--bg-surface);
+  font-size: 10px;
+}
+.text-button {
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  color: var(--text-tertiary);
+  background: transparent;
+  font-size: 10px;
+  cursor: pointer;
+}
+.text-button:hover {
+  color: var(--text-primary);
+}
+.workflow-body {
+  padding: 0 var(--space-4) var(--space-3);
+}
+.workflow-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.workflow-step {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3) var(--space-1) 0;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+.workflow-step + .workflow-step {
+  padding-left: var(--space-3);
+}
+.workflow-step + .workflow-step::before {
+  position: absolute;
+  left: 0;
+  width: var(--space-2);
+  height: 1px;
+  background: var(--border-strong);
+  content: "";
+}
+.step-indicator {
+  display: grid;
+  width: var(--space-4);
+  height: var(--space-4);
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  color: var(--text-tertiary);
+  background: var(--bg-surface);
+  font-size: 9px;
+}
+.workflow-step.is-running {
+  color: var(--text-primary);
+}
+.workflow-step.is-running .step-indicator {
+  border-color: var(--primary);
+  color: var(--primary-strong);
+}
+.workflow-step.is-running .step-indicator::after {
+  width: var(--space-2);
+  height: var(--space-2);
+  border: 1px solid var(--primary-strong);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+  content: "";
+}
+.workflow-step.is-complete {
+  color: var(--text-secondary);
+}
+.workflow-step.is-complete .step-indicator {
+  border-color: color-mix(in srgb, var(--success) 52%, transparent);
+  color: var(--success);
+}
+.workflow-step.is-waiting .step-indicator {
+  border-color: var(--warning);
+  color: var(--warning);
+}
+.workflow-step.is-failed .step-indicator {
+  border-color: var(--error);
+  color: var(--error);
+}
+.workflow-message {
+  min-height: var(--space-4);
+  margin: var(--space-2) 0 0;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.review-panel {
+  margin: 0 0 var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--warning) 38%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+}
+.review-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.review-heading .eyebrow {
+  margin-bottom: var(--space-1);
+  color: var(--warning);
+}
+.review-heading h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.review-description {
+  margin: var(--space-1) 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.review-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--warning) 30%, transparent);
+  border-radius: 6px;
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 8%, transparent);
+  font-size: 11px;
+}
+.review-badge span {
+  width: var(--space-1);
+  height: var(--space-1);
+  border-radius: 50%;
+  background: var(--warning);
+}
+.feedback-form {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.feedback-form label {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+.feedback-form label span {
+  margin-left: var(--space-1);
+  color: var(--text-tertiary);
+  font-weight: 400;
+}
+.feedback-form textarea {
+  display: block;
+  width: 100%;
+  min-height: var(--space-14);
+  max-height: 180px;
+  resize: vertical;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.feedback-form textarea::placeholder {
+  color: var(--text-tertiary);
+}
+.feedback-form textarea:focus {
+  border-color: var(--primary);
+}
+.feedback-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.feedback-actions > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.feedback-actions .primary-button,
+.feedback-actions .secondary-button {
+  min-height: var(--space-11);
+  font-size: 11px;
+}
+.feedback-hint {
+  color: var(--text-tertiary);
+  font-size: 10px;
+}
+
+.report-section {
+  min-height: 140px;
+}

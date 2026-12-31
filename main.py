@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(ROOT / "templates"))
 
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
+app.mount("/icon", StaticFiles(directory=ROOT / "icon"), name="icon")
 
 @app.get("/", include_in_schema=False)
 async def home(request: Request):

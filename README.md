@@ -1,78 +1,69 @@
-# ResearchOne
+﻿# ResearchOne
 
-ResearchOne is a FastAPI web application for producing cited research reports with a human-reviewed LangGraph workflow. It combines AI-generated analyst perspectives, Tavily web searches, interview-style research, and report synthesis in one browser workspace.
+ResearchOne is a FastAPI web app for creating cited research reports. A LangGraph workflow proposes analyst perspectives for review, researches the approved perspectives with web searches, and assembles the results into a report in the browser.
 
 ## Features
 
-- Interactive research workspace with saved session history
-- Human feedback before the research interviews begin
-- Parallel analyst interviews and two web searches per interview
-- Server-Sent Events for live workflow progress
-- Markdown reports with source citations
-- Copy, download, print, and PDF export actions
-- Dark and light appearance modes
-- Local browser history and configurable analyst count
+- Research workspace with browser-saved report history and searchable sessions
+- One to three AI-generated analysts, with a human review and revision step
+- Parallel web searches during analyst interviews
+- Workflow status streamed to the browser over Server-Sent Events (SSE)
+- Markdown report with numbered citations and a source panel
+- Copy report content, download a Markdown file, and print through the browser
+- Dark and light themes
+- Responsive layout
 
 ## Screenshots
 
-### Complete Research Workflow
+![ResearchOne workflow overview](images/research-workflow.png)
 
-![Complete LangGraph research workflow](images/research-workflow.png)
-
-### Main Research Graph
-
-![Main LangGraph research graph](images/main-research-flow.png)
+![ResearchOne research graph](images/main-research-flow.png)
 
 ## Project Structure
 
 ```text
-Research-Agent/
+.
 ├── app/
-│   ├── app.py                  # FastAPI API and LangGraph routes
-│   ├── interview.py            # Interview subgraph
-│   ├── research_agent.py       # Main research graph
-│   └── utils/
-│       ├── config.py           # Environment configuration
-│       ├── edge.py             # Graph routing functions
-│       ├── model.py            # AI model clients
-│       ├── node.py             # Workflow nodes
-│       ├── objects.py          # Structured output schemas
-│       ├── prompts.py          # Prompt templates
-│       └── tools.py            # Tavily search setup
+│   ├── app.py                  # FastAPI API and SSE research endpoints
+│   ├── interview.py            # Analyst interview and web-search subgraph
+│   ├── research_agent.py       # Main report workflow graph
+│   ├── work_flow.py            # Analyst creation and review graph
+│   └── utils/                  # Settings, state, prompts, nodes, and search tool
+├── icon/                       # App icon and favicon
+├── images/                     # README screenshots
 ├── static/
-│   ├── scripts.js              # Frontend behavior and SSE handling
-│   ├── style.css               # Application styles
-│   └── fonts.css               # Font definitions
+│   ├── css/                    # Stylesheets
+│   └── js/                     # Browser application scripts
 ├── templates/
-│   └── index.html              # Frontend page
-├── docs/
-│   └── images/                 # README screenshots
-├── main.py                     # Frontend entrypoint and web server
+│   └── index.html              # Frontend template
+├── main.py                     # Web entrypoint and static/template mounts
 ├── requirements.txt
-├── langgraph.json
-└── example.env
+├── langgraph.json              # LangGraph graph definitions
+└── example.env                 # Environment variable template
 ```
+
+The frontend scripts and stylesheets are loaded from `templates/index.html`. Keep the JavaScript scripts deferred and in their current order because later files use declarations from earlier files.
 
 ## How It Works
 
-1. The user submits a research question and chooses 1-3 analysts.
-2. LangGraph creates analyst personas from the topic.
-3. The application pauses and asks the user to approve or revise the setup.
-4. Each approved analyst runs a separate interview subgraph.
-5. The subgraph generates questions, searches the web, and writes an answer.
-6. Research sections are combined into introduction, body, and conclusion sections.
-7. The final report is streamed to the browser through Server-Sent Events.
+1. Submit a research question and choose one to three analysts.
+2. LangGraph generates analyst perspectives and pauses for review.
+3. Approve the analysts or provide feedback so the workflow can revise them.
+4. Each approved analyst runs an interview with parallel Tavily web searches.
+5. The workflow writes report content, an introduction, and a conclusion, then combines them.
+6. The browser receives workflow events and the completed report over SSE.
+
+Report history is saved in browser `localStorage`. LangGraph uses an in-memory checkpoint saver, so an unfinished run paused for feedback cannot be resumed after the server restarts. The current workflow uses the Gemini model; other provider clients are configured in the code but are not selected by the research graph.
 
 ## Requirements
 
 - Python 3.10 or newer
-- A Google Gemini API key
-- A Tavily API key
-- Optional Mistral, Groq, and OpenAI-compatible provider credentials
+- Gemini API key (`GEMINI_API_KEY`)
+- Tavily API key (`TAVILY_API_KEY`)
 
 ## Installation
 
-Create a virtual environment and install dependencies:
+Create and activate a virtual environment, then install the dependencies:
 
 ```powershell
 python -m venv venv
@@ -80,75 +71,61 @@ python -m venv venv
 python -m pip install -r requirements.txt
 ```
 
-Create a local environment file:
+Create the local environment file from the template:
 
 ```powershell
 Copy-Item example.env .env
 ```
 
-Add at least the active Gemini and Tavily credentials:
+Add your `GEMINI_API_KEY` and `TAVILY_API_KEY` values to `.env`. The keys are required to run research. Keep `.env` private; it is excluded from version control.
 
-```env
-GEMINI_API_KEY=your_gemini_api_key
-TAVILY_API_KEY=your_tavily_api_key
-MISTRAL_API_KEY=
-GROQ_API_KEY=
-OPENAI_API_KEY=
-LANGSMITH_TRACING=false
-LANGSMITH_API_KEY=
-LANGSMITH_PROJECT=Research Agent
-LANGSMITH_ENDPOINT=https://api.smith.langchain.com
-```
+Optional model settings read by the app are `GEMINI_MODEL`, `MISTRAL_MODEL`, `GROQ_MODEL`, and `OPENAI_MODEL`. Provider keys are `MISTRAL_API_KEY`, `GROQ_API_KEY`, and `OPENAI_API_KEY`. LangSmith tracing can be configured with `LANGSMITH_*` variables. The default Gemini model is `gemini-3.1-flash-lite`.
 
-The configured code currently uses Gemini for analyst creation, interviews, and report generation.
+## Run the App
 
-## Run the Application
-
-Start the FastAPI server with the project entrypoint:
+From the project root, run:
 
 ```powershell
 python main.py
 ```
 
-Or use Uvicorn directly:
+Or start Uvicorn directly:
 
 ```powershell
-uvicorn main:app --reload
+python -m uvicorn main:app --reload
 ```
 
-Open <http://127.0.0.1:8000>.
+Open <http://127.0.0.1:8000>. The API documentation is at <http://127.0.0.1:8000/docs>.
 
-## API Endpoints
+## API
 
-| Method | Endpoint | Purpose |
+| Method | Path | Purpose |
 |---|---|---|
-| `GET` | `/` | Serves the ResearchOne frontend |
-| `GET` | `/api/health` | Reports API availability |
-| `POST` | `/api/research/stream` | Starts a research run using SSE |
-| `POST` | `/api/research/resume` | Resumes a run after human feedback |
+| `GET` | `/` | Serves the web app |
+| `GET` | `/api/health` | Returns API health status |
+| `POST` | `/api/research/stream` | Starts a run and streams SSE events; pauses for analyst review |
+| `POST` | `/api/research/resume` | Resumes a paused run with approval or feedback and streams events |
 
-## LangGraph Commands
+Start a run with `query`, `session_id`, and optional `max_analytics` (1–3, default 2):
 
-The repository also exposes LangGraph Studio configuration:
+```json
+{
+  "query": "Compare current approaches to grid-scale energy storage",
+  "session_id": "a-unique-session-id",
+  "max_analytics": 2
+}
+```
+
+Resume the same session by posting `session_id` and `feedback` to `/api/research/resume`. Send `approved` as the feedback to accept the proposed analysts, or provide text describing changes. Both research endpoints return `text/event-stream` responses. The frontend handles plan, status, analyst-review, source, report, completion, and error events.
+
+## LangGraph Definitions
+
+`langgraph.json` exposes these graphs to LangGraph tooling:
 
 ```text
-create_analysis: app/work_flow.py
-interview: app/interview.py
-research: app/research_agent.py
-```
-
-## Development
-
-Check Python syntax:
-
-```powershell
-python -m compileall -q main.py app
-```
-
-Start an editable development server:
-
-```powershell
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
+create_analysis -> app/work_flow.py:graph
+interview       -> app/interview.py:graph2
+research        -> app/research_agent.py:research_graph
 ```
 
 ## License
